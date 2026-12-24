@@ -27,6 +27,7 @@ import java.util.UUID;
 
 public final class FallPortalsPlugin extends JavaPlugin implements Listener {
     private final Set<UUID> teleportCooldown = new HashSet<>();
+    private final Set<UUID> finalTrapDeaths = new HashSet<>();
     private boolean portalsEnabled = true;
 
     @Override
@@ -40,6 +41,7 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         teleportCooldown.clear();
+        finalTrapDeaths.clear();
     }
 
     @Override
@@ -375,6 +377,7 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
             if (from.getY() > finalY + 1.0 && to.getY() <= finalY + 1.0
                     && Math.abs(to.getX() - (finalX + 0.5)) <= 1.4
                     && Math.abs(to.getZ() - (finalZ + 0.5)) <= 1.4) {
+                finalTrapDeaths.add(player.getUniqueId());
                 player.setHealth(0.0);
                 return;
             }
@@ -432,6 +435,7 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void customizeFinalDeathMessage(PlayerDeathEvent event) {
+        if (!finalTrapDeaths.remove(event.getEntity().getUniqueId())) return;
         String template = getConfig().getString("final.death-message",
                 "&c%player% a terminé le parcours… mais a échoué sur l'End Rod !");
         String message = template.replace("%player%", event.getEntity().getName());
