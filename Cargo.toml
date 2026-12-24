@@ -1,9 +1,0 @@
-[package]
-name = "horizon-clutch-assistant"
-version = "0.1.0"
-edition = "2024"
-license = "MIT"
-description = "Training-oriented clutch assistance mod for Horizon"
-
-[dependencies]
-horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
