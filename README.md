@@ -1,31 +1,34 @@
 # Horizon Clutch Assistant
 
-Assistant de clutch pour Horizon Nightly / Minecraft 26.3.
+Prototype jouable pour **Horizon Nightly / Minecraft 26.3**.
 
-## Cible de compatibilité
+## Compatibilité
 
 - Horizon Nightly : `c666da0`
 - Minecraft : `26.3`
-- SDK : `c666da0ce8ba97d5542e9d321d40f9df10455e29`
+- SDK épinglé : `c666da0ce8ba97d5542e9d321d40f9df10455e29`
 - Langage : Rust
-- Format visé : `.hmod`
+- Paquet : `.hmod` natif client
 
-## Fonctionnalités prévues
+## Fonctionnement actuel
 
-- Détection de chute et estimation du temps avant impact.
-- Assistance activable/désactivable.
-- Sélection et déclenchement contextualisés pour : eau, toile, bateau, totem et lave.
-- Assistance de timing pour la masse (Mace), à valider séparément selon les événements client réellement exposés par le SDK.
-- Mode entraînement : affichage de l'état, du clutch sélectionné et des raisons d'annulation.
-- Garde-fous : ne pas agir si le joueur est dans un menu, spectateur, déjà au sol, ou si la cible n'est pas sûre.
+- Appuie sur **G** pour activer ou désactiver l'assistance.
+- En chute, le mod surveille l'objet tenu dans la main principale.
+- Si l'objet tenu est un seau d'eau, une toile ou un bateau, il incline la vue vers le bas et envoie un seul clic d'utilisation via le contrôle vanilla de Horizon.
+- La vue revient à son inclinaison précédente quand la chute se termine.
+- Le mod ne donne aucun objet et ne modifie pas le serveur.
 
-## État du dépôt
+## Limites à connaître
 
-Ceci est le socle initial du projet, pas encore un mod prêt à installer. Les points d'entrée et les API client nécessaires à la lecture des touches, au choix de la hotbar et à l'utilisation d'un objet doivent être confirmés sur le SDK épinglé avant d'implémenter l'automatisation. Aucun comportement de clutch n'est annoncé comme fonctionnel à ce stade.
+- **Prototype initial** : il déclenche l'objet déjà tenu en main. Il ne parcourt pas encore la hotbar pour choisir automatiquement un objet.
+- Le déclenchement utilise un seuil de vitesse verticale fixe ; il devra être ajusté après un essai réel sur ton parcours.
+- La réussite dépend du bloc visé, de la distance au sol, du type d'objet et des règles du serveur.
+- Le totem est passif : il doit déjà être dans la main secondaire.
+- L'automatisation de la masse n'est pas incluse.
 
-## Build
+Ce dépôt contient maintenant du code client qui utilise les hooks d'entrée Horizon ; ce n'est pas encore une version dont la réussite de chaque clutch a été validée en jeu.
 
-Le SDK est récupéré par l'outil Horizon :
+## Compilation locale
 
 ```sh
 cargo install --locked --git https://github.com/horizon-rust/horizon --rev c666da0ce8ba97d5542e9d321d40f9df10455e29 cargo-horizon-mod
@@ -35,4 +38,4 @@ cargo horizon-mod build
 cargo horizon-mod check target/horizon-mod/clutch_assistant.hmod
 ```
 
-Le build exact doit être fait avec la version de Horizon épinglée ci-dessus.
+Le fichier produit est `target/horizon-mod/clutch_assistant.hmod`.
