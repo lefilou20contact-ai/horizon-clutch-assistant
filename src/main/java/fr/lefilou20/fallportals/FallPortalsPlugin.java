@@ -381,8 +381,10 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
             teleportCooldown.remove(player.getUniqueId());
             return;
         }
+        // Le délai ne doit pas couvrir toute la chute jusqu'au portail suivant.
+        // Deux ticks suffisent à éviter les événements de mouvement doublons du transfert.
         Bukkit.getScheduler().runTaskLater(this,
-                () -> teleportCooldown.remove(player.getUniqueId()), 80L);
+                () -> teleportCooldown.remove(player.getUniqueId()), 2L);
     }
 
     @EventHandler(ignoreCancelled = true)
