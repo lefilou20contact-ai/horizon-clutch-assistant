@@ -1,41 +1,57 @@
-# Horizon Clutch Assistant
+# FallPortals — Paper 26.3
 
-Prototype jouable pour **Horizon Nightly / Minecraft 26.3**.
+Plugin Paper 26.3 qui génère trois décors verticaux et deux faux portails horizontaux.
 
 ## Compatibilité
 
-- Horizon Nightly : `c666da0`
-- Minecraft : `26.3`
-- SDK épinglé : `c666da0ce8ba97d5542e9d321d40f9df10455e29`
-- Langage : Rust
-- Paquet : `.hmod` natif client
+- Serveur : Paper 26.3
+- Build API épinglé : \`26.3.build.273-stable\`
+- Java : 25
+- Sortie : \`FallPortals-1.0.0.jar\`
 
-## Fonctionnement actuel
+## Ce que fait le plugin
 
-- Appuie sur **G** pour activer ou désactiver l'assistance.
-- En chute, le mod surveille l'objet tenu dans la main principale.
-- Si l'objet tenu est un seau d'eau, une toile ou un bateau, il incline la vue vers le bas et envoie un seul clic d'utilisation via le contrôle vanilla de Horizon.
-- La vue revient à son inclinaison précédente quand la chute se termine.
-- Le mod ne donne aucun objet et ne modifie pas le serveur.
+- Construit les décors Overworld (Noël), Nether (basalte/lave/quartz) et End (île flottante).
+- Construit deux cadres horizontaux au sol, avec centre ouvert et effets de particules.
+- Détecte le passage du joueur vers le bas dans le centre des portails.
+- Téléporte Overworld → Nether puis Nether → End.
+- Utilise les drapeaux Paper \`VELOCITY_X/Y/Z\` et \`VELOCITY_ROTATION\`, puis réapplique la vitesse sauvegardée au tick suivant.
+- Précharge le chunk de départ et les chunks des zones construites.
+- Protège la zone d'atterrissage de l'End contre les dégâts de chute.
+- Commandes pour reconstruire, activer/désactiver les portails et revenir au début de chaque prise.
 
-## Limites à connaître
+**Limites honnêtes :** le transfert de vitesse et de rotation est pris en charge par l'API Paper 26.3, mais le rendu peut encore afficher la transition normale de changement de dimension. Le plugin ne peut pas garantir un écran de transition invisible. Les effets et la détection doivent être validés en jeu sur ton build exact de Paper.
 
-- **Prototype initial** : il déclenche l'objet déjà tenu en main. Il ne parcourt pas encore la hotbar pour choisir automatiquement un objet.
-- Le déclenchement utilise un seuil de vitesse verticale fixe ; il devra être ajusté après un essai réel sur ton parcours.
-- La réussite dépend du bloc visé, de la distance au sol, du type d'objet et des règles du serveur.
-- Le totem est passif : il doit déjà être dans la main secondaire.
-- L'automatisation de la masse n'est pas incluse.
+## Coordonnées par défaut
 
-Ce dépôt contient maintenant du code client qui utilise les hooks d'entrée Horizon ; ce n'est pas encore une version dont la réussite de chaque clutch a été validée en jeu.
+Centre commun : \`X=12000, Z=12000\`.
 
-## Compilation locale
+| Étape | Dimension | Départ | Portail / arrivée |
+|---|---|---:|---:|
+| 1 | Overworld | \`12000 311 12000\` | portail horizontal à \`Y=80\` |
+| 2 | Nether | \`12000 311 12000\` | portail horizontal à \`Y=70\` |
+| 3 | End | \`12000 311 12000\` | plateforme slime à \`Y=60\` |
+| Transfert | Nether et End | — | arrivée à \`Y=300\` |
 
-```sh
-cargo install --locked --git https://github.com/horizon-rust/horizon --rev c666da0ce8ba97d5542e9d321d40f9df10455e29 cargo-horizon-mod
-cargo horizon-mod check
-cargo test
-cargo horizon-mod build
-cargo horizon-mod check target/horizon-mod/clutch_assistant.hmod
-```
+Les coordonnées sont modifiables dans \`plugins/FallPortals/config.yml\`.
 
-Le fichier produit est `target/horizon-mod/clutch_assistant.hmod`.
+## Installation
+
+1. Compile le projet avec Java 25 et Maven : \`mvn -B package\`.
+2. Copie \`target/FallPortals-1.0.0.jar\` dans le dossier \`plugins/\` de Paper.
+3. Redémarre le serveur.
+4. En jeu, avec les permissions opérateur, exécute \`/fallset build\`.
+
+La commande construit uniquement la zone réservée autour de X/Z 12000 dans chaque dimension. Elle ne modifie pas les zones déjà générées autour du spawn du serveur.
+
+## Commandes
+
+- \`/fallset build\` — construit les trois décors et active les portails.
+- \`/fallset start 1\` — téléporte au départ Overworld.
+- \`/fallset start 2\` — téléporte au départ Nether.
+- \`/fallset start 3\` — téléporte au départ End.
+- \`/fallset info\` — affiche coordonnées et état.
+- \`/fallset disable\` — désactive les téléportations automatiques.
+- \`/fallset enable\` — réactive les téléportations.
+
+Les décors restent présents après \`disable\`. Aucun datapack n'est requis.
