@@ -16,6 +16,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
@@ -124,6 +125,9 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
 
         buildHorizontalPortal(overworld, cx, cz, owPortal, Material.OBSIDIAN);
         buildHorizontalPortal(nether, cx, cz, netherPortal, Material.POLISHED_BLACKSTONE_BRICKS);
+        int endPortal = getConfig().getInt("stages.end.portal-y", 65);
+        buildHorizontalPortal(end, cx, cz, endPortal, Material.PURPUR_BLOCK);
+        buildFinalEndRodTrap(overworld, cx, cz);
 
         // Force-load the small destination/start chunks before players use the route.
         for (World w : new World[]{overworld, nether, end}) {
@@ -280,6 +284,24 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
         fill(w, cx - 4, padY - 1, cz - 4, cx + 4, padY - 1, cz + 4, Material.SLIME_BLOCK);
     }
 
+    private void buildFinalEndRodTrap(World overworld, int cx, int cz) {
+        int tx = cx + getConfig().getInt("final.offset-x", 40);
+        int tz = cz + getConfig().getInt("final.offset-z", 0);
+        int y = getConfig().getInt("final.y", 80);
+        fill(overworld, tx - 3, y - 1, tz - 3, tx + 3, y - 1, tz + 3, Material.END_STONE_BRICKS);
+        overworld.getBlockAt(tx, y, tz).setType(Material.END_ROD, false);
+        for (int[] p : new int[][]{{-2, -2}, {-2, 2}, {2, -2}, {2, 2}}) {
+            overworld.getBlockAt(tx + p[0], y, tz + p[1]).setType(Material.END_ROD, false);
+        }
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (Math.abs(dx) == 3 || Math.abs(dz) == 3) {
+                    overworld.getBlockAt(tx + dx, y, tz + dz).setType(Material.SEA_LANTERN, false);
+                }
+            }
+        }
+    }
+
     private void ensureEnderDragon(World end, int cx, int cz) {
         if (!getConfig().getBoolean("stages.end.dragon.enabled", true)) return;
 
@@ -345,6 +367,19 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
         Location from = event.getFrom();
         Location to = event.getTo();
         if (to.getY() >= from.getY()) return;
+
+        if (player.getWorld().getEnvironment() == World.Environment.NORMAL) {
+            int finalX = x() + getConfig().getInt("final.offset-x", 40);
+            int finalZ = z() + getConfig().getInt("final.offset-z", 0);
+            int finalY = getConfig().getInt("final.y", 80);
+            if (from.getY() > finalY + 1.0 && to.getY() <= finalY + 1.0
+                    && Math.abs(to.getX() - (finalX + 0.5)) <= 1.4
+                    && Math.abs(to.getZ() - (finalZ + 0.5)) <= 1.4) {
+                player.setHealth(0.0);
+                return;
+            }
+        }
+
         if (Math.abs(to.getX() - from.getX()) > 1.5 || Math.abs(to.getZ() - from.getZ()) > 1.5) return;
         if (Math.abs(to.getX() - (x() + 0.5)) > 1.35 || Math.abs(to.getZ() - (z() + 0.5)) > 1.35) return;
 
@@ -359,12 +394,20 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
         } else if (env == World.Environment.NETHER) {
             portalY = getConfig().getInt("stages.nether.portal-y", 70);
             destinationWorld = world(World.Environment.THE_END);
+        } else if (env == World.Environment.THE_END) {
+            portalY = getConfig().getInt("stages.end.portal-y", 65);
+            destinationWorld = world(World.Environment.NORMAL);
         }
         if (destinationWorld == null || from.getY() < portalY || to.getY() > portalY) return;
 
-        // Charge la destination avant le transfert, y compris pour Nether -> End.
-        destinationWorld.getChunkAt(x() >> 4, z() >> 4).load(true);
-        Location destination = new Location(destinationWorld, x() + 0.5, arrivalY, z() + 0.5,
+        int destinationX = x();
+        int destinationZ = z();
+        if (env == World.Environment.THE_END) {
+            destinationX += getConfig().getInt("final.offset-x", 40);
+            destinationZ += getConfig().getInt("final.offset-z", 0);
+        }
+        destinationWorld.getChunkAt(destinationX >> 4, destinationZ >> 4).load(true);
+        Location destination = new Location(destinationWorld, destinationX + 0.5, arrivalY, destinationZ + 0.5,
                 to.getYaw(), to.getPitch());
         Vector velocity = player.getVelocity().clone();
         teleportCooldown.add(player.getUniqueId());
@@ -385,6 +428,14 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
         // Deux ticks suffisent à éviter les événements de mouvement doublons du transfert.
         Bukkit.getScheduler().runTaskLater(this,
                 () -> teleportCooldown.remove(player.getUniqueId()), 2L);
+    }
+
+    @EventHandler
+    public void customizeFinalDeathMessage(PlayerDeathEvent event) {
+        String template = getConfig().getString("final.death-message",
+                "&c%player% a terminé le parcours… mais a échoué sur l'End Rod !");
+        String message = template.replace("%player%", event.getEntity().getName());
+        event.setDeathMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -441,8 +492,12 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
                 + getConfig().getInt("stages.overworld.portal-y", 80));
         sender.sendMessage("§eNether: départ Y=311, portail Y="
                 + getConfig().getInt("stages.nether.portal-y", 70));
-        sender.sendMessage("§eEnd: départ Y=311, plateforme sûre Y="
-                + getConfig().getInt("stages.end.landing-y", 60));
+        sender.sendMessage("§eEnd: départ Y=311, portail Y="
+                + getConfig().getInt("stages.end.portal-y", 65));
+        sender.sendMessage("§eFinal: retour Overworld, End Rod à X="
+                + (x() + getConfig().getInt("final.offset-x", 40)) + " Y="
+                + getConfig().getInt("final.y", 80) + " Z="
+                + (z() + getConfig().getInt("final.offset-z", 0)));
         sender.sendMessage("§ePortails: " + (portalsEnabled ? "§aACTIFS" : "§cINACTIFS"));
     }
 }
