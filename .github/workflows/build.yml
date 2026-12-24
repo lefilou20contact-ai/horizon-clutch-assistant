@@ -1,4 +1,4 @@
-name: Build Horizon mod
+name: Build Paper 26.3 plugin
 
 on:
   push:
@@ -12,18 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Install pinned Horizon mod tool
-        run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev c666da0ce8ba97d5542e9d321d40f9df10455e29 cargo-horizon-mod
-      - name: Fetch and verify pinned SDK
-        run: cargo horizon-mod check
-      - name: Run tests
-        run: cargo test
-      - name: Build .hmod
-        run: cargo horizon-mod build
-      - name: Verify package
-        run: cargo horizon-mod check target/horizon-mod/clutch_assistant.hmod
-      - uses: actions/upload-artifact@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
         with:
-          name: clutch-assistant-hmod
-          path: target/horizon-mod/clutch_assistant.hmod
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build plugin against Paper 26.3
+        run: mvn -B clean package
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: FallPortals-Paper-26.3
+          path: target/FallPortals-1.0.0.jar
