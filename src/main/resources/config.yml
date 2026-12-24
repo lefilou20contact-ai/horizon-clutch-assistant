@@ -16,8 +16,16 @@ stages:
   end:
     start-y: 311
     landing-y: 60
+    portal-y: 65
     dragon:
       enabled: true
       y: 150
       x-offset: 0
       z-offset: 0
+
+# Étape finale après le retour de l'End dans l'Overworld.
+final:
+  offset-x: 40
+  offset-z: 0
+  y: 80
+  death-message: "&c%player% a terminé le parcours… mais a échoué sur l'End Rod !"
