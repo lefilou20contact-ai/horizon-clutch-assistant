@@ -17,6 +17,7 @@ Plugin Paper 26.3 qui génère trois décors verticaux et deux faux portails hor
 - Téléporte Overworld → Nether puis Nether → End.
 - Utilise les drapeaux Paper \`VELOCITY_X/Y/Z\` et \`VELOCITY_ROTATION\`, puis réapplique la vitesse sauvegardée au tick suivant.
 - Précharge le chunk de départ et les chunks des zones construites.
+- Fait apparaître un Ender Dragon dans l'arène de l'End (sans en créer un second à chaque reconstruction).
 - Protège la zone d'atterrissage de l'End contre les dégâts de chute.
 - Commandes pour reconstruire, activer/désactiver les portails et revenir au début de chaque prise.
 
