@@ -16,3 +16,8 @@ stages:
   end:
     start-y: 311
     landing-y: 60
+    dragon:
+      enabled: true
+      y: 150
+      x-offset: 0
+      z-offset: 0
