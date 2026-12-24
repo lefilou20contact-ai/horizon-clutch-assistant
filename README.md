@@ -12,13 +12,15 @@ Plugin Paper 26.3 qui génère trois décors verticaux et deux faux portails hor
 ## Ce que fait le plugin
 
 - Construit les décors Overworld (Noël), Nether (basalte/lave/quartz) et End (île flottante).
-- Construit deux cadres horizontaux au sol, avec centre ouvert et effets de particules.
+- Construit trois cadres horizontaux au sol, avec centre ouvert et effets de particules.
 - Détecte le passage du joueur vers le bas dans le centre des portails.
 - Téléporte Overworld → Nether puis Nether → End.
 - Utilise les drapeaux Paper \`VELOCITY_X/Y/Z\` et \`VELOCITY_ROTATION\`, puis réapplique la vitesse sauvegardée au tick suivant.
 - Précharge le chunk de départ et les chunks des zones construites.
 - Fait apparaître un Ender Dragon dans l'arène de l'End (sans en créer un second à chaque reconstruction).
 - Protège la zone d'atterrissage de l'End contre les dégâts de chute.
+- Construit une zone finale dans l'Overworld avec des End Rods et déclenche la mort à son contact.
+- Permet de personnaliser le message de mort avec `%player%` dans `config.yml`.
 - Commandes pour reconstruire, activer/désactiver les portails et revenir au début de chaque prise.
 
 **Limites honnêtes :** le transfert de vitesse et de rotation est pris en charge par l'API Paper 26.3, mais le rendu peut encore afficher la transition normale de changement de dimension. Le plugin ne peut pas garantir un écran de transition invisible. Les effets et la détection doivent être validés en jeu sur ton build exact de Paper.
