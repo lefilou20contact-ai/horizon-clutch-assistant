@@ -1,0 +1,15 @@
+name: FallPortals
+version: 1.0.0
+main: fr.lefilou20.fallportals.FallPortalsPlugin
+api-version: '26.3'
+author: LeFilou20Studio
+description: Décors de chute et portails horizontaux avec transfert de vitesse et de rotation.
+commands:
+  fallset:
+    description: Génère et contrôle les décors FallPortals.
+    usage: /fallset <build|enable|disable|start|info>
+    permission: fallportals.admin
+permissions:
+  fallportals.admin:
+    description: Autorise la gestion des décors et des portails.
+    default: op
