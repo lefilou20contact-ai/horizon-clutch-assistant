@@ -10,6 +10,9 @@ import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.EnderDragon;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -117,6 +120,7 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
         buildChristmasScene(overworld, cx, cz);
         buildNetherScene(nether, cx, cz);
         buildEndScene(end, cx, cz, endPad);
+        ensureEnderDragon(end, cx, cz);
 
         buildHorizontalPortal(overworld, cx, cz, owPortal, Material.OBSIDIAN);
         buildHorizontalPortal(nether, cx, cz, netherPortal, Material.POLISHED_BLACKSTONE_BRICKS);
@@ -274,6 +278,30 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
         fill(w, cx - 4, padY, cz - 4, cx + 4, padY + 8, cz + 4, Material.AIR);
         // Restore the landing pad after clearing the air column.
         fill(w, cx - 4, padY - 1, cz - 4, cx + 4, padY - 1, cz + 4, Material.SLIME_BLOCK);
+    }
+
+    private void ensureEnderDragon(World end, int cx, int cz) {
+        if (!getConfig().getBoolean("stages.end.dragon.enabled", true)) return;
+
+        int dragonY = getConfig().getInt("stages.end.dragon.y", 150);
+        int dragonX = cx + getConfig().getInt("stages.end.dragon.x-offset", 0);
+        int dragonZ = cz + getConfig().getInt("stages.end.dragon.z-offset", 0);
+        Location spawn = new Location(end, dragonX + 0.5, dragonY, dragonZ + 0.5);
+
+        // Évite de créer un deuxième dragon à chaque /fallset build.
+        for (Entity entity : end.getNearbyEntities(spawn, 128, 96, 128)) {
+            if (entity instanceof EnderDragon) {
+                getLogger().info("Un dragon de l'End est déjà présent près de l'arène.");
+                return;
+            }
+        }
+
+        Entity entity = end.spawnEntity(spawn, EntityType.ENDER_DRAGON);
+        if (entity instanceof EnderDragon dragon) {
+            dragon.setCustomName("Dragon de l'End");
+            dragon.setCustomNameVisible(true);
+            getLogger().info("Dragon de l'End créé à " + dragonX + " " + dragonY + " " + dragonZ + ".");
+        }
     }
 
     private void fill(World w, int x1, int y1, int z1, int x2, int y2, int z2, Material material) {
