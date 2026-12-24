@@ -362,6 +362,8 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
         }
         if (destinationWorld == null || from.getY() < portalY || to.getY() > portalY) return;
 
+        // Charge la destination avant le transfert, y compris pour Nether -> End.
+        destinationWorld.getChunkAt(x() >> 4, z() >> 4).load(true);
         Location destination = new Location(destinationWorld, x() + 0.5, arrivalY, z() + 0.5,
                 to.getYaw(), to.getPitch());
         Vector velocity = player.getVelocity().clone();
