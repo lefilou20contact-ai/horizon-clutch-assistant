@@ -113,12 +113,13 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
         buildStartPlatform(nether, cx, cz, 310, Material.POLISHED_BASALT);
         buildStartPlatform(end, cx, cz, 310, Material.END_STONE_BRICKS);
 
-        buildHorizontalPortal(overworld, cx, cz, owPortal, Material.OBSIDIAN);
-        buildHorizontalPortal(nether, cx, cz, netherPortal, Material.POLISHED_BLACKSTONE_BRICKS);
-
+        // Build scenery first: the shaft-clearing steps must not erase the portal frames.
         buildChristmasScene(overworld, cx, cz);
         buildNetherScene(nether, cx, cz);
         buildEndScene(end, cx, cz, endPad);
+
+        buildHorizontalPortal(overworld, cx, cz, owPortal, Material.OBSIDIAN);
+        buildHorizontalPortal(nether, cx, cz, netherPortal, Material.POLISHED_BLACKSTONE_BRICKS);
 
         // Force-load the small destination/start chunks before players use the route.
         for (World w : new World[]{overworld, nether, end}) {
@@ -369,11 +370,20 @@ public final class FallPortalsPlugin extends JavaPlugin implements Listener {
 
     private void teleportToStart(Player player, int stage) {
         World.Environment env;
-        int startY = 311;
+        int startY;
         switch (stage) {
-            case 1 -> env = World.Environment.NORMAL;
-            case 2 -> env = World.Environment.NETHER;
-            case 3 -> env = World.Environment.THE_END;
+            case 1 -> {
+                env = World.Environment.NORMAL;
+                startY = getConfig().getInt("stages.overworld.start-y", 311);
+            }
+            case 2 -> {
+                env = World.Environment.NETHER;
+                startY = getConfig().getInt("stages.nether.start-y", 311);
+            }
+            case 3 -> {
+                env = World.Environment.THE_END;
+                startY = getConfig().getInt("stages.end.start-y", 311);
+            }
             default -> {
                 player.sendMessage("§cÉtape invalide. Utilise 1, 2 ou 3.");
                 return;
