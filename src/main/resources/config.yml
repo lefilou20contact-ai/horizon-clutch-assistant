@@ -1,0 +1,18 @@
+# FallPortals — coordonnées modifiables
+# Les trois dimensions utilisent le même centre X/Z, dans une région éloignée.
+# Sur le serveur inspecté, la région r.23.23 n'existe pas dans les trois dimensions.
+layout:
+  center-x: 12000
+  center-z: 12000
+  arrival-y: 300
+
+stages:
+  overworld:
+    start-y: 311
+    portal-y: 80
+  nether:
+    start-y: 311
+    portal-y: 70
+  end:
+    start-y: 311
+    landing-y: 60
