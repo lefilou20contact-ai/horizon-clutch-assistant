@@ -1,2 +1,5 @@
-/target
-/.horizon/sdk
+target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
